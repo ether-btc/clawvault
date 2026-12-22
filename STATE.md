@@ -1,8 +1,8 @@
 # ClawVault state
 
-## Phase 0 — preflight passed, gateway not running
+## Phase 0 — preflight passed, Docker driver installed
 
-- Status: PHASE_0_PARTIAL
+- Status: PHASE_0_READY
 - CS_NAME: `clawvault-p0b-x95qprvrwvwcv9p5`
 - Machine: `standardLinux32gb` (4 cores, 16 GB RAM, 32 GB storage)
 - Idle timeout: 30 minutes
@@ -46,11 +46,22 @@ Mem total 15993 MB, about 14581 MB available at first login
 
 `docker pull nvcr.io/nvidia/base/ubuntu:24.04` succeeded. Digest `sha256:83f1b064a50512287718d82b40a56aa22f8bf79d3031aa966cc82ae863bfa01d`.
 
-The gateway process does not stay up. Startup errors, in order:
+The v0.1.14 release has no `openshell-driver-docker` package. It was built in the Codespace from `ai-openshell/desktop` commit `a3843cb1cce87f50683cc5cda7e37bec01b6697a` (`bump OpenShell to v0.1.14`). Cargo pulled OpenShell git rev `7cccb5af`, the v0.1.14 release commit. Rustc was 1.94.0. The installed binary reports `openshell-driver-docker 0.0.1-dev.2409+g7cccb5afd` and lives at `/home/vscode/.local/bin/openshell-driver-docker`.
 
-1. TLS is required unless `--disable-tls` is set. Loopback was started with `--disable-tls`.
-2. No user auth is configured. The binary's own local-dev opt-in was written: `[openshell.gateway.auth] allow_unauthenticated_users = true`, bind `127.0.0.1:17670` only.
-3. It then exits because `openshell-driver-docker` is not in the v0.1.14 release assets. The driver source is `ai-openshell/desktop` `crates/openshell-driver-docker`, and that repo has no GitHub release. The gateway was not left running. `openshell workspace create` was not run.
+Gateway config is loopback only:
+
+- `--bind-address 127.0.0.1 --port 17670 --compute-driver docker --disable-tls`
+- `[openshell.gateway.auth] allow_unauthenticated_users = true` (the binary requires this when no OIDC is set)
+- `[openshell.drivers.docker] sandbox_runtime_path = "/home/vscode/.local/bin/openshell-sandbox"`
+
+Verified while the process was up:
+
+```
+openshell status -> status connected, version 0.1.14, authentication not_required
+openshell workspace create --name clawvault -> Created workspace clawvault (Active)
+```
+
+Stopping the Codespace stops that process. The binary, config, and workspace record remain on the Codespace disk. Start the same gateway command again after the machine is Available.
 
 ### OpenClaw
 
@@ -60,9 +71,8 @@ The gateway process does not stay up. Startup errors, in order:
 
 ### Not done
 
-- Docker compute driver binary, so no running gateway and no `clawvault` workspace.
-- Phase 1 application code.
+- Phase 1 application code. The operator asked to install the driver before Phase 1. Phase 1 has not started.
 
 ### Next
 
-Phase 1 can start on the Pi without the gateway. Before Phase 2, install `openshell-driver-docker` at the 0.1.14 protocol inside this Codespace, then start the loopback gateway again. Do not begin Phase 1 until the operator says to continue.
+Start Phase 1 only after the operator says to continue. On the next Codespace boot, start the loopback gateway with the command recorded above before any sandbox work.
