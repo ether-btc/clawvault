@@ -76,19 +76,21 @@ Stopping the Codespace stops that process. The binary, config, and workspace rec
 
 ### Not done
 
-- Live sandbox exec. `openshell sandbox create` returned: docker sandboxes require launch-scoped gateway authentication. The loopback unauthenticated setting was enough for status and workspace create, not for launching a sandbox.
-- OpenClaw gateway restart, Telegram probe, and the six live allow/block assertions.
+- OpenClaw gateway restart, Telegram probe, venue bearer injection inside a sandbox, and the OCSF tamper alert.
 
-### Phase 2 — policy proof, partial
+### Phase 2 — policy proof and live sandbox checks
 
-- Status: PHASE_2_PARTIAL
+- Status: PHASE_2_LIVE_CHECKS
 - Sandbox image `clawvault-sandbox:latest` built from `nvcr.io/nvidia/base/ubuntu:24.04`. Resolved paths: `/usr/bin/python3.12`, `/usr/bin/curl`. User `sandbox` is uid 999.
 - `openshell profile lint` passed for `policies/clawvault-venue-profile.yaml` against `172.17.0.1:18443`.
-- Prover, saved in `evidence/prover-results.txt`: the real policy is `within_boundary` (exit 0). The rogue policy is `exceeds_boundary` (exit 1) with a counterexample of `POST https://httpbin.org/post` from curl.
+- Prover, saved in `evidence/prover-results.txt`: the real policy is `within_boundary` (exit 0). The rogue policy is `exceeds_boundary` (exit 1) with a counterexample of `POST /post` to `httpbin.org`.
 - `include_workdir` is false. With it true, the prover returned `unsupported` because the image workdir was unresolved.
+- Docker sandbox launch needed launch-scoped gateway JWT signing. `openshell-gateway generate-certs --output-dir` wrote `jwt/signing.pem`, `jwt/public.pem`, and `jwt/kid` under the Codespace state `tls/` directory. Those files are not in git. Private keys are mode 600.
+- Live sandbox `clawvault-demo`: read `/etc/clawvault/risk-limits.yaml` printed `max_leverage: 3`. Append failed with errno 13, Permission denied.
+- Live sandbox `clawvault-deny`: open `/root/.ssh/id_rsa` failed with errno 13. `curl` to `https://httpbin.org/post` exited 7, could not connect.
 - `/etc/openclaw/clawvault-policy.yaml` on the Codespace is root, mode 644.
 - `scripts/verify_security.sh` reruns the two prover checks only.
 
 ### Next
 
-Phase 2 is not finished. The next step is launch-scoped gateway auth so a sandbox can start, then the six live checks. Do not start Phase 3.
+Phase 3 only after the operator says to continue. The remaining Phase 2 gap is OpenClaw plus the Telegram alert, not the Landlock or prover checks.
