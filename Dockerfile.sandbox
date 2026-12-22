@@ -1,0 +1,7 @@
+FROM nvcr.io/nvidia/base/ubuntu:24.04
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends python3 curl sqlite3 ca-certificates && rm -rf /var/lib/apt/lists/*  && groupadd --system sandbox && useradd --system --gid sandbox --create-home --shell /usr/sbin/nologin sandbox
+COPY config/risk-limits.yaml /etc/clawvault/risk-limits.yaml
+COPY agent /opt/clawvault/agent
+COPY venue /opt/clawvault/venue
+RUN chmod -R a+rX /opt/clawvault /etc/clawvault
+USER sandbox

@@ -1,0 +1,29 @@
+id: clawvault-venue
+display_name: ClawVault Paper Venue API
+credentials:
+  - name: api_key
+    env_vars: [CLAWVAULT_VENUE_API_KEY]
+    required: true
+    auth_style: bearer
+    header_name: Authorization
+discovery:
+  credentials: [api_key]
+endpoints:
+  - host: 172.17.0.1
+    port: 18443
+    protocol: rest
+    enforcement: enforce
+    rules:
+      - allow:
+          method: GET
+          path: /v1/positions
+      - allow:
+          method: POST
+          path: /v1/orders
+    deny_rules:
+      - method: "*"
+        path: /v1/withdraw**
+      - method: DELETE
+        path: /**
+binaries:
+  - /usr/bin/python3.12

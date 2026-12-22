@@ -1,0 +1,9 @@
+good:
+result: within_boundary
+coverage: domains=filesystem,network_l4,network_rest,process,landlock
+good_rc=0
+rogue:
+result: exceeds_boundary
+coverage: domains=filesystem,network_l4,network_rest,process,landlock
+counterexample: network binary=- ancestor_binary=- binary_identity_required=false host=httpbin.org:443 destination_ip=8.8.8.8 trusted_gateway=false protocol=rest method=POST path=/post
+rogue_rc=1

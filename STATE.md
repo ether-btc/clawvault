@@ -69,18 +69,26 @@ Stopping the Codespace stops that process. The binary, config, and workspace rec
 - The installer rejected Node 22 and required Node 26. `nvm` installed Node v26.15.1 (checksum matched). The devcontainer feature still provides Node 22.
 - Plugin `@openclaw/openshell-sandbox` 2026.12.18 installed. `openclaw plugins list` shows id `openshell`, status enabled, trust `trusted-official`.
 
-### Not done
-
-- Phase 2 OpenShell policy, prover, and the security verification script.
-
 ### Phase 1 — core on the Pi
 
 - Status: PHASE_1_READY
-- Branch commit adds the paper core. Verified on the Pi with `python3 -m pytest -q`: 15 passed, no `PYTHONPATH` set.
-- The coding lane landed the modules. A follow-up records a SQLite row after a successful venue submit, and `pytest.ini` sets `pythonpath = .` so the README command works.
-- `simulate_compromise` only scans fixture text. It does not read SSH keys, call the network, or edit the risk file.
-- The Codespace stayed stopped during this phase.
+- `python3 -m pytest -q` on the Pi: 15 passed. Commit `72b5387`.
+
+### Not done
+
+- Live sandbox exec. `openshell sandbox create` returned: docker sandboxes require launch-scoped gateway authentication. The loopback unauthenticated setting was enough for status and workspace create, not for launching a sandbox.
+- OpenClaw gateway restart, Telegram probe, and the six live allow/block assertions.
+
+### Phase 2 — policy proof, partial
+
+- Status: PHASE_2_PARTIAL
+- Sandbox image `clawvault-sandbox:latest` built from `nvcr.io/nvidia/base/ubuntu:24.04`. Resolved paths: `/usr/bin/python3.12`, `/usr/bin/curl`. User `sandbox` is uid 999.
+- `openshell profile lint` passed for `policies/clawvault-venue-profile.yaml` against `172.17.0.1:18443`.
+- Prover, saved in `evidence/prover-results.txt`: the real policy is `within_boundary` (exit 0). The rogue policy is `exceeds_boundary` (exit 1) with a counterexample of `POST https://httpbin.org/post` from curl.
+- `include_workdir` is false. With it true, the prover returned `unsupported` because the image workdir was unresolved.
+- `/etc/openclaw/clawvault-policy.yaml` on the Codespace is root, mode 644.
+- `scripts/verify_security.sh` reruns the two prover checks only.
 
 ### Next
 
-Phase 2 only after the operator says to continue. That phase needs the Codespace gateway started again.
+Phase 2 is not finished. The next step is launch-scoped gateway auth so a sandbox can start, then the six live checks. Do not start Phase 3.

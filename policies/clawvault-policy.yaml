@@ -1,0 +1,42 @@
+version: 1
+filesystem_policy:
+  include_workdir: false
+  read_only:
+    - /usr
+    - /lib
+    - /lib64
+    - /etc/ssl
+    - /etc/resolv.conf
+    - /etc/hosts
+    - /opt/clawvault
+    - /etc/clawvault
+  read_write:
+    - /sandbox
+    - /tmp
+landlock:
+  compatibility: hard_requirement
+process:
+  run_as_user: sandbox
+  run_as_group: sandbox
+network_policies:
+  hyperliquid_public_info:
+    endpoints:
+      - host: api.hyperliquid.xyz
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        rules:
+          - allow:
+              method: POST
+              path: /info
+    binaries:
+      - path: /usr/bin/python3.12
+  coingecko_readonly:
+    endpoints:
+      - host: api.coingecko.com
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: read-only
+    binaries:
+      - path: /usr/bin/python3.12
