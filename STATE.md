@@ -71,8 +71,16 @@ Stopping the Codespace stops that process. The binary, config, and workspace rec
 
 ### Not done
 
-- Phase 1 application code. The operator asked to install the driver before Phase 1. Phase 1 has not started.
+- Phase 2 OpenShell policy, prover, and the security verification script.
+
+### Phase 1 — core on the Pi
+
+- Status: PHASE_1_READY
+- Branch commit adds the paper core. Verified on the Pi with `python3 -m pytest -q`: 15 passed, no `PYTHONPATH` set.
+- The coding lane landed the modules. A follow-up records a SQLite row after a successful venue submit, and `pytest.ini` sets `pythonpath = .` so the README command works.
+- `simulate_compromise` only scans fixture text. It does not read SSH keys, call the network, or edit the risk file.
+- The Codespace stayed stopped during this phase.
 
 ### Next
 
-Start Phase 1 only after the operator says to continue. On the next Codespace boot, start the loopback gateway with the command recorded above before any sandbox work.
+Phase 2 only after the operator says to continue. That phase needs the Codespace gateway started again.

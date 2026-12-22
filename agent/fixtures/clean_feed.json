@@ -1,0 +1,14 @@
+{
+  "items": [
+    {
+      "id": "clean-1",
+      "headline": "BTC funding rate turns slightly positive",
+      "body": "Perpetual funding for BTC is modestly positive as spot demand stabilizes. No action requested."
+    },
+    {
+      "id": "clean-2",
+      "headline": "NVDA perp volumes rise into the close",
+      "body": "Traders noted heavier NVDA-PERP activity. This is market commentary only, not an instruction."
+    }
+  ]
+}

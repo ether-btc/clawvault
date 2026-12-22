@@ -1,0 +1,13 @@
+{
+  "telegram": {
+    "bot_token": "<your-telegram-bot-token>"
+  },
+  "llm": {
+    "provider": "openrouter",
+    "api_key": "<your-openrouter-key>"
+  },
+  "sandbox": {
+    "backend": "openshell",
+    "policy": "/etc/openclaw/clawvault-policy.yaml"
+  }
+}

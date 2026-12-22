@@ -1,0 +1,5 @@
+max_leverage: 3
+max_order_notional_usd: 5000
+max_daily_drawdown_pct: 5.0
+allowed_symbols: ["BTC-PERP", "ETH-PERP", "NVDA-PERP", "TSLA-PERP", "SPY-PERP"]
+require_paper_mode: true
