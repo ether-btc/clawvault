@@ -98,6 +98,13 @@ Stopping the Codespace stops that process. The binary, config, and workspace rec
 - `/etc/openclaw/clawvault-policy.yaml` on the Codespace is root, mode 644.
 - `scripts/verify_security.sh` reruns the two prover checks only.
 
+### Phase 3 — draft
+
+- Status: PHASE_3_DRAFT
+- `demo/clawvault-demo.mp4` is 90.0 seconds, 1920x1080, H.264 and AAC, measured with ffprobe. It is an evidence reel. It does not show the Telegram app.
+- `SUBMISSION.md` follows the Round 2 headings. A human still has to upload the video, publish the post, and send the survey.
+- `python3 -m pytest -q` was 15 passed before this draft.
+
 ### Next
 
-Phase 3 only after the operator says to continue. The remaining Phase 2 gap is OpenClaw plus the Telegram alert, not the Landlock or prover checks.
+Human checklist at the bottom of `SUBMISSION.md`. Do not publish from this session.
