@@ -76,7 +76,14 @@ Stopping the Codespace stops that process. The binary, config, and workspace rec
 
 ### Not done
 
-- OpenClaw gateway restart, Telegram probe, venue bearer injection inside a sandbox, and the OCSF tamper alert.
+- OpenClaw's own gateway socket still wants a local auth token before `channels status --probe` can open a websocket. Config-only status already shows Telegram enabled and configured. The polling process was stopped so it would not take updates away from the existing bot.
+
+### Phase 2 — policy proof, live checks, and Telegram alert
+
+- Status: PHASE_2_ALERT_SENT
+- `scripts/ocsf_telegram_watcher.py --once` read the gateway log, found an `OCSF ... DENIED` line, and Telegram accepted the alert (`message_id` 30869).
+- OpenClaw config is valid. Telegram bot token is an env reference, not a literal. The runtime env file on the Codespace is mode 600 and is not in git.
+- Plugin `openshell` points at gateway `local` (`http://127.0.0.1:17670`), image `clawvault-sandbox:latest`, workspace `clawvault`, and `/etc/openclaw/clawvault-policy.yaml`.
 
 ### Phase 2 — policy proof and live sandbox checks
 
