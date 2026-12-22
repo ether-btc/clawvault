@@ -1,29 +1,68 @@
 # ClawVault state
 
-## Phase 0 — blocked before Codespace create
+## Phase 0 — preflight passed, gateway not running
 
-- Status: BLOCKED
-- Blocker: the `gh` token for `ether-btc` has no `codespace` scope. `gh cs list` returned HTTP 403 and asked for `gh auth refresh -h github.com -s codespace`. Device login was started. No Codespace was created, so the Landlock gate has not run and no core-hours were spent.
-- CS_NAME: none
+- Status: PHASE_0_PARTIAL
+- CS_NAME: `clawvault-p0b-x95qprvrwvwcv9p5`
+- Machine: `standardLinux32gb` (4 cores, 16 GB RAM, 32 GB storage)
+- Idle timeout: 30 minutes
 - Repo: https://github.com/ether-btc/clawvault
-- Bootstrap commit: 54fefa963fcb0fd13cae4d8b7cc40e872247ac4a
+- The Codespace is stopped at the end of this phase. Home and images remain.
+
+### Landlock and Docker gate — PASS
+
+Measured over `gh cs ssh` after the machine reported Available:
+
+```
+KERNEL=6.8.0-1073-azure
+LSM=lockdown,capability,landlock,yama,apparmor
+Docker version 29.10.2-3, build 57d3ebd50e85d419aea23dcbab0d012e0863e930
+docker ps exit 0 (empty container list)
+Python 3.12.16
+Node v22.24.0 from the devcontainer feature
+Mem total 15993 MB, about 14581 MB available at first login
+```
+
+`landlock` is present. `docker ps` succeeded. The fail-fast rule did not fire.
 
 ### What landed
 
 - Public repo `ether-btc/clawvault`, branch `main`.
-- `.devcontainer/devcontainer.json`: Ubuntu 24.04, `--privileged --init`, Docker-in-Docker feature tag 2, Node feature tag `node:2` at version 22, Python feature tag `python:1` at version 3.12.
-- Deviation from the pasted plan: upstream's current Node feature README uses `node:2`, not `node:1`. `nodeGypDependencies` and Python `installTools` are off so the image build stays small. Phase 0 only needs Node 22 and Python 3.12.
-- `.gitignore` covers `.env`, `*.key`, `*.pem`, `secrets/`, `*.sqlite3`, `__pycache__/`, `node_modules/`, and `tmp/`.
-- Existing archived private repo `ether-btc/claw-vault` was left untouched. It is a different name.
+- Devcontainer: Ubuntu 24.04, `--privileged --init`, Docker-in-Docker 2, Node feature `node:2` at 22, Python 3.12, and `sshd:1`.
+- The first Codespace (`clawvault-p0-rr4v67p74qg2xg6g`) had no SSH server. It was deleted. `sshd` was added, pushed, and this second Codespace was created from that commit.
+- `.gitignore` covers `.env`, `*.key`, `*.pem`, `secrets/`, sqlite, pycache, node_modules, and tmp. A name like `notes.env` is not ignored.
+- Existing archived private repo `ether-btc/claw-vault` was left untouched.
+- `~/.clawvault-env` on the Pi is mode 0600 and is not in git. It exports `GITHUB_OWNER`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `OPENCLAW_LLM_PROVIDER=openrouter`, and `OPENCLAW_LLM_API_KEY`. Values are not recorded here.
 
-### Env
+### OpenShell 0.1.14
 
-`~/.clawvault-env` is mode 0600 and is not in git. It exports `GITHUB_OWNER`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `OPENCLAW_LLM_PROVIDER=openrouter`, and `OPENCLAW_LLM_API_KEY`. Values came from gopass (`hermes/local/TELEGRAM_BOT_TOKEN`, `hermes/local/OPENROUTER_API_KEY`) and the live cron delivery chat. Values are not recorded here.
+`install.sh` refuses v0.1.14 because that tag publishes no Debian package. The five x86_64 release tarballs from `ai-openshell/openshell` v0.1.14 were checksum-verified and unpacked into `~/.local/bin`:
+
+- openshell 0.1.14
+- openshell-prover 0.1.14
+- openshell-gateway 0.1.14
+- openshell-sandbox 0.1.14
+- openshell-supervisor 0.1.14
+
+`docker pull nvcr.io/nvidia/base/ubuntu:24.04` succeeded. Digest `sha256:83f1b064a50512287718d82b40a56aa22f8bf79d3031aa966cc82ae863bfa01d`.
+
+The gateway process does not stay up. Startup errors, in order:
+
+1. TLS is required unless `--disable-tls` is set. Loopback was started with `--disable-tls`.
+2. No user auth is configured. The binary's own local-dev opt-in was written: `[openshell.gateway.auth] allow_unauthenticated_users = true`, bind `127.0.0.1:17670` only.
+3. It then exits because `openshell-driver-docker` is not in the v0.1.14 release assets. The driver source is `ai-openshell/desktop` `crates/openshell-driver-docker`, and that repo has no GitHub release. The gateway was not left running. `openshell workspace create` was not run.
+
+### OpenClaw
+
+- OpenClaw 2026.12.18 (`1cb8445`), npm install, onboarding skipped.
+- The installer rejected Node 22 and required Node 26. `nvm` installed Node v26.15.1 (checksum matched). The devcontainer feature still provides Node 22.
+- Plugin `@openclaw/openshell-sandbox` 2026.12.18 installed. `openclaw plugins list` shows id `openshell`, status enabled, trust `trusted-official`.
 
 ### Not done
 
-Landlock LSM check, `docker ps`, OpenShell install, OpenClaw install, Codespace stop.
+- Docker compute driver binary, so no running gateway and no `clawvault` workspace.
+- Phase 1 application code.
 
 ### Next
 
-After the device login adds the `codespace` scope, run `gh cs list`. If it works, create the 4-core Codespace and run the Landlock gate. If `landlock` is absent or `docker ps` fails, stop immediately, record the output here, and stop the Codespace.
+Phase 1 can start on the Pi without the gateway. Before Phase 2, install `openshell-driver-docker` at the 0.1.14 protocol inside this Codespace, then start the loopback gateway again. Do not begin Phase 1 until the operator says to continue.
