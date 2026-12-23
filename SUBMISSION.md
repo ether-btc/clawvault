@@ -63,4 +63,4 @@ Local tests: `python -m pytest -q` (15 passed on the build machine). The Codespa
 
 ## Agent Session
 
-Planning and the Codespace commands were done in Hermes on a Raspberry Pi, model grok-4.7. The Python modules were drafted by the omp coding lane (`opencode-go/subq-savant-1.4-free`) and retested by the orchestrator. Optional transcript upload: https://dev.to/agent_sessions/new
+Planning and the Codespace commands were done in Hermes on a Raspberry Pi, model grok-4.7. The Python modules were drafted by the omp coding lane (`opencode-go/subq-savant-1.4-free`) and retested by the orchestrator.
