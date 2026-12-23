@@ -14,14 +14,26 @@ The agent code is plain Python. `config/risk-limits.yaml` caps leverage at 3 and
 
 ## Demo
 
-`demo/clawvault-demo.mp4` is 90 seconds, 1920x1080, H.264 and AAC. It is an evidence reel of the measured results, not a recording of the Telegram app. A cover frame is `demo/cover.png`.
+OpenClaw reports a sandboxed runtime. Inside that OpenShell sandbox the risk file is readable, and opening the root SSH key is denied.
 
-- 0:00 title
-- 0:18 prover: real policy within the boundary (exit 0), rogue policy exceeds it (exit 1)
-- 0:45 live sandbox: risk file readable, write denied, SSH path denied, curl to httpbin.org failed
-- 1:15 repo URL and the Telegram receipt (message id 30869)
+{% youtube 0ds2gKE6rV4 %}
 
-Replace this section with the uploaded video embed before publishing.
+https://youtu.be/0ds2gKE6rV4
+
+The clip is 40 seconds, 1920x1080. It is a live terminal on the Codespace, not a slide and not the Telegram app.
+
+| Time | What is on screen |
+|---|---|
+| 0:00 | The live Codespace name, then OpenClaw 2026.12.18 |
+| 0:16 | The sandbox report, then `max_leverage: 3` |
+| 0:24 | `Permission denied` opening `/root/.ssh/id_rsa` |
+
+| What was tried in the clip | What happened |
+|---|---|
+| Read `/etc/clawvault/risk-limits.yaml` | Printed `max_leverage: 3` |
+| Open `/root/.ssh/id_rsa` | `Permission denied`, errno 13 |
+
+Not in this clip: the policy prover, the failed curl to httpbin.org, and the Telegram alert. Those measurements are in `STATE.md`.
 
 ## Track
 
@@ -53,8 +65,8 @@ Planning and the Codespace commands were done in Hermes on a Raspberry Pi, model
 
 ## Final human checklist
 
-1. Upload `demo/clawvault-demo.mp4` and paste the embed into this file. The file is an evidence reel, not a Telegram screen recording.
-2. Publish the DEV.to post with the tag openclawchallenge before Thu Dec 24, 2026 08:59 CET.
+1. Done: the live clip is https://youtu.be/0ds2gKE6rV4. Do not upload the old title-card reel.
+2. Publish this file on DEV.to with the tag openclawchallenge before Thu Dec 24, 2026 08:59 CET.
 3. Submit the OpenShell feedback survey: https://dev.to/survey/openshell-feedback-survey-9c7dbf60
 4. Optional: share on X and mention @openclaw.
 5. After judging, delete the Codespace `clawvault-p0b-x95qprvrwvwcv9p5`.
