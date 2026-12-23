@@ -98,13 +98,15 @@ Stopping the Codespace stops that process. The binary, config, and workspace rec
 - `/etc/openclaw/clawvault-policy.yaml` on the Codespace is root, mode 644.
 - `scripts/verify_security.sh` reruns the two prover checks only.
 
-### Phase 3 — draft
+### Phase 3 — submitted
 
-- Status: PHASE_3_DRAFT
-- `demo/clawvault-demo.mp4` is 90.0 seconds, 1920x1080, H.264 and AAC, measured with ffprobe. It is an evidence reel. It does not show the Telegram app.
-- `SUBMISSION.md` follows the Round 2 headings. A human still has to upload the video, publish the post, and send the survey.
-- `python3 -m pytest -q` was 15 passed before this draft.
+- Status: SUBMITTED
+- Live post: https://dev.to/emkra/clawvault-openclaw-reads-the-risk-file-openshell-blocks-the-ssh-key-5g10 (published 2026-12-23T04:10:08Z, edited 2026-12-23T04:27:07Z, tag `openclawchallenge` on the API tag list).
+- Clip: https://youtu.be/0ds2gKE6rV4
+- The operator reported the OpenShell survey complete the same day.
+- The unused title-card reel `demo/clawvault-demo.mp4` and `demo/cover.png` are removed. They were not the published demo.
+- `python3 -m pytest -q` was 15 passed before the draft.
 
 ### Next
 
-Human checklist at the bottom of `SUBMISSION.md`. Do not publish from this session.
+Nothing required. Delete Codespace `clawvault-p0b-x95qprvrwvwcv9p5` after judging if it is still listed. An X post was drafted and not confirmed sent.
